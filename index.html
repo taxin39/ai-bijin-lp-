@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI美女写真集 — 幻想と美の世界へ</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Noto+Serif+JP:wght@300;400&family=Shippori+Mincho:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #0a0a0a;
+    --cream: #f5f0e8;
+    --gold: #c9a84c;
+    --gold-light: #e8d5a3;
+    --muted: #8a7d6b;
+    --white: #fefcf8;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--cream);
+    font-family: 'Noto Serif JP', serif;
+    overflow-x: hidden;
+  }
+
+  /* ─── NOISE OVERLAY ─── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.5;
+  }
+
+  /* ─── HERO ─── */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    padding: 80px 24px;
+    text-align: center;
+    background: radial-gradient(ellipse at 50% 60%, #1a1208 0%, #0a0a0a 70%);
+  }
+
+  .hero::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+
+  .eyebrow {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 12px;
+    letter-spacing: 0.4em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 40px;
+    opacity: 0;
+    animation: fadeUp 1s 0.3s forwards;
+  }
+
+  .hero-title {
+    font-family: 'Shippori Mincho', serif;
+    font-size: clamp(42px, 8vw, 96px);
+    font-weight: 400;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    margin-bottom: 24px;
+    opacity: 0;
+    animation: fadeUp 1s 0.6s forwards;
+  }
+
+  .hero-title em {
+    font-style: italic;
+    color: var(--gold-light);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.15em;
+  }
+
+  .hero-sub {
+    font-size: 15px;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+    line-height: 1.9;
+    max-width: 480px;
+    margin: 0 auto 56px;
+    opacity: 0;
+    animation: fadeUp 1s 0.9s forwards;
+  }
+
+  .cta-primary {
+    display: inline-block;
+    padding: 18px 52px;
+    background: linear-gradient(135deg, var(--gold) 0%, #a07830 100%);
+    color: var(--black);
+    font-family: 'Shippori Mincho', serif;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-decoration: none;
+    position: relative;
+    overflow: hidden;
+    opacity: 0;
+    animation: fadeUp 1s 1.2s forwards;
+    transition: transform 0.3s, box-shadow 0.3s;
+  }
+
+  .cta-primary::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(255,255,255,0.15);
+    transform: translateX(-100%);
+    transition: transform 0.4s;
+  }
+
+  .cta-primary:hover::before { transform: translateX(0); }
+  .cta-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 40px rgba(201,168,76,0.3);
+  }
+
+  .price-badge {
+    margin-top: 20px;
+    opacity: 0;
+    animation: fadeUp 1s 1.4s forwards;
+  }
+
+  .price-badge span {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 13px;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+  }
+
+  .price-badge strong {
+    color: var(--gold-light);
+    font-size: 22px;
+    font-weight: 400;
+    margin-left: 8px;
+  }
+
+  /* scroll indicator */
+  .scroll-hint {
+    position: absolute;
+    bottom: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    opacity: 0;
+    animation: fadeUp 1s 2s forwards;
+  }
+
+  .scroll-hint span {
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    color: var(--muted);
+  }
+
+  .scroll-line {
+    width: 1px;
+    height: 40px;
+    background: linear-gradient(to bottom, var(--gold), transparent);
+    animation: scrollPulse 2s infinite;
+  }
+
+  /* ─── SECTION BASE ─── */
+  section {
+    padding: 100px 24px;
+    max-width: 960px;
+    margin: 0 auto;
+  }
+
+  .section-label {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 11px;
+    letter-spacing: 0.5em;
+    color: var(--gold);
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 20px;
+  }
+
+  h2 {
+    font-family: 'Shippori Mincho', serif;
+    font-size: clamp(28px, 4vw, 44px);
+    font-weight: 400;
+    line-height: 1.4;
+    margin-bottom: 32px;
+  }
+
+  /* ─── DIVIDER ─── */
+  .divider {
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(201,168,76,0.3), transparent);
+    margin: 0;
+  }
+
+  /* ─── PREVIEW GRID ─── */
+  .preview-section {
+    padding: 100px 24px;
+    background: linear-gradient(180deg, #0a0a0a 0%, #110e08 50%, #0a0a0a 100%);
+  }
+
+  .preview-inner {
+    max-width: 960px;
+    margin: 0 auto;
+  }
+
+  .preview-header {
+    text-align: center;
+    margin-bottom: 60px;
+  }
+
+  .photo-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 3px;
+    margin-bottom: 20px;
+  }
+
+  .photo-card {
+    aspect-ratio: 2/3;
+    background: #1a1510;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .photo-card::after {
+    content: attr(data-label);
+    position: absolute;
+    bottom: 12px;
+    left: 12px;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: rgba(245,240,232,0.5);
+  }
+
+  /* Gradient placeholders representing different styles */
+  .photo-card:nth-child(1) { background: linear-gradient(160deg, #1a0e0e 0%, #2d1a1a 40%, #1a1005 100%); }
+  .photo-card:nth-child(2) { background: linear-gradient(160deg, #0e0e1a 0%, #1a1a2d 40%, #0a0f1a 100%); }
+  .photo-card:nth-child(3) { background: linear-gradient(160deg, #0e1a10 0%, #1a2d1a 40%, #0f1a0e 100%); }
+  .photo-card:nth-child(4) { background: linear-gradient(160deg, #1a1505 0%, #2d2514 40%, #1a1a0e 100%); }
+  .photo-card:nth-child(5) { background: linear-gradient(160deg, #1a0e14 0%, #2d1a24 40%, #1a0e1a 100%); }
+  .photo-card:nth-child(6) { background: linear-gradient(160deg, #050f1a 0%, #143a2d 40%, #0a1a1a 100%); }
+
+  .photo-card .overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .photo-card .lock-icon {
+    width: 36px;
+    height: 36px;
+    border: 1px solid rgba(201,168,76,0.3);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(201,168,76,0.5);
+    font-size: 14px;
+  }
+
+  .preview-note {
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+  }
+
+  /* ─── DETAILS ─── */
+  .details-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1px;
+    background: rgba(201,168,76,0.1);
+    margin: 48px 0;
+  }
+
+  .detail-item {
+    background: var(--black);
+    padding: 32px 28px;
+  }
+
+  .detail-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 42px;
+    color: var(--gold);
+    font-weight: 300;
+    display: block;
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+
+  .detail-label {
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 0.15em;
+  }
+
+  /* ─── CONTENTS ─── */
+  .contents-list {
+    list-style: none;
+    border-top: 1px solid rgba(201,168,76,0.15);
+  }
+
+  .contents-list li {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 20px 0;
+    border-bottom: 1px solid rgba(201,168,76,0.1);
+    font-size: 14px;
+    letter-spacing: 0.05em;
+  }
+
+  .contents-list li::before {
+    content: '';
+    width: 4px;
+    height: 4px;
+    background: var(--gold);
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* ─── TESTIMONIALS ─── */
+  .testimonials {
+    padding: 100px 24px;
+    background: #0d0b08;
+  }
+
+  .testimonials-inner {
+    max-width: 720px;
+    margin: 0 auto;
+  }
+
+  .testimonial-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-top: 48px;
+  }
+
+  @media (max-width: 600px) {
+    .testimonial-grid { grid-template-columns: 1fr; }
+    .photo-grid { grid-template-columns: repeat(2, 1fr); }
+    .photo-grid .photo-card:last-child { display: none; }
+  }
+
+  .testimonial-card {
+    border: 1px solid rgba(201,168,76,0.15);
+    padding: 28px;
+    position: relative;
+  }
+
+  .testimonial-card::before {
+    content: '"';
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 80px;
+    color: rgba(201,168,76,0.1);
+    position: absolute;
+    top: -10px;
+    left: 16px;
+    line-height: 1;
+  }
+
+  .testimonial-text {
+    font-size: 13px;
+    line-height: 1.9;
+    color: var(--cream);
+    margin-bottom: 20px;
+  }
+
+  .testimonial-author {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+  }
+
+  .stars {
+    color: var(--gold);
+    font-size: 12px;
+    margin-bottom: 12px;
+    letter-spacing: 2px;
+  }
+
+  /* ─── PRICING ─── */
+  .pricing-section {
+    padding: 100px 24px;
+    text-align: center;
+    background: radial-gradient(ellipse at 50% 0%, #1a1208 0%, #0a0a0a 60%);
+  }
+
+  .pricing-inner { max-width: 500px; margin: 0 auto; }
+
+  .pricing-card {
+    border: 1px solid rgba(201,168,76,0.4);
+    padding: 52px 40px;
+    position: relative;
+    margin: 48px 0;
+  }
+
+  .pricing-card::before {
+    content: 'SPECIAL PRICE';
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--gold);
+    color: var(--black);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    padding: 4px 16px;
+    white-space: nowrap;
+  }
+
+  .price-main {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 72px;
+    font-weight: 300;
+    color: var(--gold-light);
+    line-height: 1;
+  }
+
+  .price-unit {
+    font-size: 22px;
+    vertical-align: super;
+    font-size: 28px;
+  }
+
+  .price-desc {
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    margin-top: 8px;
+    margin-bottom: 40px;
+  }
+
+  .includes {
+    list-style: none;
+    text-align: left;
+    margin-bottom: 40px;
+  }
+
+  .includes li {
+    font-size: 13px;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(201,168,76,0.08);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .includes li::before {
+    content: '✦';
+    color: var(--gold);
+    font-size: 8px;
+  }
+
+  .cta-final {
+    display: block;
+    padding: 20px 40px;
+    background: linear-gradient(135deg, var(--gold) 0%, #a07830 100%);
+    color: var(--black);
+    font-family: 'Shippori Mincho', serif;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-decoration: none;
+    transition: transform 0.3s, box-shadow 0.3s;
+    text-align: center;
+  }
+
+  .cta-final:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 16px 48px rgba(201,168,76,0.35);
+  }
+
+  .guarantee {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 20px;
+    letter-spacing: 0.05em;
+  }
+
+  /* ─── FAQ ─── */
+  .faq-section { padding: 80px 24px; max-width: 680px; margin: 0 auto; }
+
+  .faq-item {
+    border-bottom: 1px solid rgba(201,168,76,0.1);
+    padding: 24px 0;
+  }
+
+  .faq-q {
+    font-family: 'Shippori Mincho', serif;
+    font-size: 15px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .faq-q::after {
+    content: '+';
+    color: var(--gold);
+    font-size: 20px;
+    font-weight: 300;
+    flex-shrink: 0;
+  }
+
+  .faq-a {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.9;
+  }
+
+  /* ─── FOOTER ─── */
+  footer {
+    padding: 60px 24px 40px;
+    border-top: 1px solid rgba(201,168,76,0.1);
+    text-align: center;
+  }
+
+  .footer-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 24px;
+    letter-spacing: 0.2em;
+    color: var(--gold);
+    margin-bottom: 20px;
+  }
+
+  footer p {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    line-height: 2.2;
+  }
+
+  footer a { color: var(--muted); text-decoration: none; }
+  footer a:hover { color: var(--gold); }
+
+  /* ─── ANIMATIONS ─── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes scrollPulse {
+    0%, 100% { opacity: 0.5; transform: scaleY(1); }
+    50% { opacity: 1; transform: scaleY(1.1); }
+  }
+
+  /* Reveal on scroll */
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.8s, transform 0.8s;
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: none;
+  }
+</style>
+</head>
+<body>
+
+<!-- ════════════ HERO ════════════ -->
+<div class="hero">
+  <p class="eyebrow">AI Photography Collection</p>
+
+  <h1 class="hero-title">
+    幻想と美が<br>
+    交差する場所へ<br>
+    <em>─ AI美女写真集 ─</em>
+  </h1>
+
+  <p class="hero-sub">
+    AIが生み出す、現実を超えた美しさ。<br>
+    50枚以上の高品質ビジュアルを、<br>
+    あなたの手元へ。
+  </p>
+
+  <a href="#purchase" class="cta-primary">今すぐ手に入れる</a>
+
+  <div class="price-badge">
+    <span>特別価格</span>
+    <strong>¥980</strong>
+    <span style="margin-left:4px; font-size:12px;">（税込）</span>
+  </div>
+
+  <div class="scroll-hint">
+    <span>SCROLL</span>
+    <div class="scroll-line"></div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ════════════ PREVIEW ════════════ -->
+<div class="preview-section">
+  <div class="preview-inner">
+    <div class="preview-header reveal">
+      <span class="section-label">Preview</span>
+      <h2>世界観を、少しだけ</h2>
+      <p style="color: var(--muted); font-size:13px; letter-spacing: 0.05em;">収録作品の一部をご覧いただけます</p>
+    </div>
+
+    <div class="photo-grid reveal">
+      <div class="photo-card" data-label="No.01">
+        <div class="overlay"><div class="lock-icon">✦</div></div>
+      </div>
+      <div class="photo-card" data-label="No.02">
+        <div class="overlay"><div class="lock-icon">✦</div></div>
+      </div>
+      <div class="photo-card" data-label="No.03">
+        <div class="overlay"><div class="lock-icon">✦</div></div>
+      </div>
+      <div class="photo-card" data-label="No.04">
+        <div class="overlay"><div class="lock-icon">🔒</div></div>
+      </div>
+      <div class="photo-card" data-label="No.05">
+        <div class="overlay"><div class="lock-icon">🔒</div></div>
+      </div>
+      <div class="photo-card" data-label="No.06">
+        <div class="overlay"><div class="lock-icon">🔒</div></div>
+      </div>
+    </div>
+    <p class="preview-note reveal">※ 🔒 マークは購入後に閲覧可能なコンテンツです</p>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ════════════ DETAILS ════════════ -->
+<section>
+  <div class="reveal">
+    <span class="section-label">Details</span>
+    <h2>収録内容について</h2>
+  </div>
+
+  <div class="details-grid reveal">
+    <div class="detail-item">
+      <span class="detail-num">50+</span>
+      <span class="detail-label">収録枚数</span>
+    </div>
+    <div class="detail-item">
+      <span class="detail-num">HD</span>
+      <span class="detail-label">高解像度データ</span>
+    </div>
+    <div class="detail-item">
+      <span class="detail-num">PDF</span>
+      <span class="detail-label">すぐ読めるフォーマット</span>
+    </div>
+    <div class="detail-item">
+      <span class="detail-num">∞</span>
+      <span class="detail-label">永久アクセス権</span>
+    </div>
+  </div>
+
+  <ul class="contents-list reveal">
+    <li>AIが生成した高品質美女ビジュアル 50枚以上を収録</li>
+    <li>ポートレート・自然光・スタジオ等、多彩なシチュエーション</li>
+    <li>PDF形式で即ダウンロード、スマホでもPCでも閲覧可能</li>
+    <li>購入後は期限なし・何度でもダウンロード可能</li>
+    <li>Gumroadの安全な決済システムで安心購入</li>
+  </ul>
+</section>
+
+<div class="divider"></div>
+
+<!-- ════════════ TESTIMONIALS ════════════ -->
+<div class="testimonials">
+  <div class="testimonials-inner">
+    <div class="reveal" style="text-align:center;">
+      <span class="section-label">Reviews</span>
+      <h2>購入者の声</h2>
+    </div>
+
+    <div class="testimonial-grid">
+      <div class="testimonial-card reveal">
+        <div class="stars">★★★★★</div>
+        <p class="testimonial-text">クオリティが想像以上でした。本当に写真みたいで、AI生成とは思えない仕上がり。コスパ最高です。</p>
+        <p class="testimonial-author">— 20代男性 / 会社員</p>
+      </div>
+      <div class="testimonial-card reveal">
+        <div class="stars">★★★★★</div>
+        <p class="testimonial-text">こんな価格でこのクオリティはありえない。即ダウンロードできて便利でした。次回作も絶対買います。</p>
+        <p class="testimonial-author">— 30代男性 / フリーランス</p>
+      </div>
+      <div class="testimonial-card reveal">
+        <div class="stars">★★★★☆</div>
+        <p class="testimonial-text">バリエーションが豊富で飽きない。スマホで寝る前に眺めるのが最近の楽しみになってます。</p>
+        <p class="testimonial-author">— 20代男性 / 学生</p>
+      </div>
+      <div class="testimonial-card reveal">
+        <div class="stars">★★★★★</div>
+        <p class="testimonial-text">AIとは思えないリアリティ。友人にも勧めました。980円でこのボリュームは太っ腹すぎる。</p>
+        <p class="testimonial-author">— 30代男性 / IT系</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ════════════ PRICING ════════════ -->
+<div class="pricing-section" id="purchase">
+  <div class="pricing-inner">
+    <div class="reveal">
+      <span class="section-label">Purchase</span>
+      <h2>今すぐ手に入れる</h2>
+    </div>
+
+    <div class="pricing-card reveal">
+      <div class="price-main">
+        <span class="price-unit">¥</span>980
+      </div>
+      <p class="price-desc">税込 · 一回払い · 永久アクセス</p>
+
+      <ul class="includes">
+        <li>AI美女写真集 PDF（50枚以上収録）</li>
+        <li>高解像度データ一式</li>
+        <li>即時ダウンロード可能</li>
+        <li>再ダウンロード無制限</li>
+      </ul>
+
+      <a href="https://gumroad.com" class="cta-final" target="_blank">
+        Gumroadで購入する →
+      </a>
+
+      <p class="guarantee">
+        ✦ クレジットカード / PayPal 対応　✦ 安全な決済
+      </p>
+    </div>
+
+    <p style="font-size:12px; color:var(--muted); letter-spacing:0.05em; line-height:2;">
+      ご購入後、Gumroadよりダウンロードリンクが届きます。<br>
+      ご不明な点はXのDMまでお気軽にどうぞ。
+    </p>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ════════════ FAQ ════════════ -->
+<div class="faq-section">
+  <div class="reveal" style="text-align:center; margin-bottom:48px;">
+    <span class="section-label">FAQ</span>
+    <h2>よくある質問</h2>
+  </div>
+
+  <div class="faq-item reveal">
+    <p class="faq-q">購入後、すぐにダウンロードできますか？</p>
+    <p class="faq-a">はい。Gumroadの決済完了後、即時にダウンロードリンクが発行されます。メールにも届きます。</p>
+  </div>
+
+  <div class="faq-item reveal">
+    <p class="faq-q">どんなデバイスで閲覧できますか？</p>
+    <p class="faq-a">PDF形式のため、スマートフォン・タブレット・PCのいずれでもご覧いただけます。</p>
+  </div>
+
+  <div class="faq-item reveal">
+    <p class="faq-q">何枚収録されていますか？</p>
+    <p class="faq-a">50枚以上を収録しています。すべて高解像度のAI生成ビジュアルです。</p>
+  </div>
+
+  <div class="faq-item reveal">
+    <p class="faq-q">支払い方法は何が使えますか？</p>
+    <p class="faq-a">Gumroadを通じて、クレジットカード（VISA / Mastercard / AMEX 等）およびPayPalがご利用いただけます。</p>
+  </div>
+
+  <div class="faq-item reveal">
+    <p class="faq-q">画像を商用利用できますか？</p>
+    <p class="faq-a">本写真集は個人鑑賞用です。無断転載・再販・商用利用はご遠慮ください。</p>
+  </div>
+</div>
+
+<!-- ════════════ FOOTER ════════════ -->
+<footer>
+  <div class="footer-logo">AI BIJIN</div>
+  <p>
+    <a href="#">特定商取引法に基づく表記</a>　|　
+    <a href="#">プライバシーポリシー</a>　|　
+    <a href="#">お問い合わせ（X DM）</a>
+  </p>
+  <p style="margin-top:16px;">© 2025 AI BIJIN. All rights reserved.</p>
+</footer>
+
+<script>
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.12 });
+  reveals.forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
